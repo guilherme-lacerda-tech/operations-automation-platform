@@ -1,6 +1,6 @@
 [project]
 name = "operations-automation-platform"
-version = "0.3.0"
+version = "0.3.1"
 description = "Backend-oriented platform for synthetic operational automation with Python."
 requires-python = ">=3.11"
 dependencies = [
