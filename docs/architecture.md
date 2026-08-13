@@ -1,30 +1,36 @@
-    # Architecture
+# Architecture
 
-    ## Design Goal
+## Design Goal
 
-    Provide a safe foundation for a future backend automation platform using fictional devices and synthetic events.
+Provide a safe backend foundation for a fictional operations automation platform using synthetic organizations, devices, events, rules and alerts.
 
-    ## Current Boundaries
+## Layers
 
-    - Standard library first.
-    - Synthetic input only.
-    - Generated output ignored by Git.
-    - No real systems, endpoints or credentials.
+```mermaid
+flowchart TB
+    Client["API client"] --> API["FastAPI routes"]
+    API --> Schemas["Pydantic schemas"]
+    API --> Services["Automation services"]
+    Services --> Repositories["Repository layer"]
+    Repositories --> ORM["SQLAlchemy models"]
+    ORM --> DB["PostgreSQL"]
+```
 
-    ## Decisions
+## Domain Model
 
-    - Separate synthetic input from rule evaluation.
-- Keep persistence temporary until database study milestone.
-- Avoid real operational rules.
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ DEVICE : owns
+    ORGANIZATION ||--o{ AUTOMATION_RULE : configures
+    DEVICE ||--o{ EVENT : emits
+    EVENT ||--o{ ALERT : produces
+    AUTOMATION_RULE ||--o{ ALERT : triggers
+```
 
-    ## Future Layers
+## Boundaries
 
-    ```mermaid
-    flowchart TB
-        A["Mock inputs"] --> B["Collector / Loader"]
-        B --> C["Domain validation"]
-        C --> D["Rules / Processing"]
-        D --> E["Persistence"]
-        E --> F["API / Reporting"]
-        F --> G["Automation workflows"]
-    ```
+- All entities and sample records are fictional.
+- PostgreSQL is the main runtime database.
+- SQLite is used only for fast local tests.
+- Secrets stay outside the repository through environment variables.
+- The older JSONL demo remains as a lightweight compatibility example.

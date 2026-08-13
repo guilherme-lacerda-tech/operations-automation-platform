@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0 - Backend API and relational persistence
+
+- Added FastAPI application with health, devices, events and alerts endpoints.
+- Added SQLAlchemy models for organizations, devices, events, automation rules and alerts.
+- Added repository and service layers for database access and rule evaluation.
+- Added PostgreSQL runtime configuration through Docker Compose.
+- Added `.env.example`, Dockerfile, architecture docs, ADR and basic API tests.
+
 ## v0.1.0 - Initial public foundation
 
 - Added safe public project structure.
