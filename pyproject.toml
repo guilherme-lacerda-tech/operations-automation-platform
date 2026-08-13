@@ -1,0 +1,9 @@
+[project]
+name = "operations-automation-platform"
+version = "0.1.0"
+description = "Backend-oriented platform for synthetic operational automation with Python."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
