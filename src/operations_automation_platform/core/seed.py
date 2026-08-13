@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
 from ..models.entities import AutomationRule, Device, Event, Organization
 

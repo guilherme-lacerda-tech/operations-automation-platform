@@ -1,78 +1,122 @@
 # Operations Automation Platform
 
-Independent public portfolio project for **Python**, **backend automation**, **APIs**, **PostgreSQL**, **SQLAlchemy** and **Docker**.
+[![CI](https://github.com/guilherme-lacerda-tech/operations-automation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/guilherme-lacerda-tech/operations-automation-platform/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+[![Release](https://img.shields.io/github/v/release/guilherme-lacerda-tech/operations-automation-platform)](https://github.com/guilherme-lacerda-tech/operations-automation-platform/releases)
+[![License](https://img.shields.io/github/license/guilherme-lacerda-tech/operations-automation-platform)](LICENSE)
 
-This repository was created from scratch with a fictional domain and synthetic data. It does not contain corporate code, real data, private endpoints, credentials, logs or proprietary rules.
+Backend automation API built with Python, FastAPI, PostgreSQL and SQLAlchemy using a fully synthetic operations domain.
 
-## Problem
+## Why / Problem
 
-Operational teams often need a backend that receives device events, evaluates generic automation rules and exposes alerts through an API.
+Operations tooling often needs to receive device events, persist them, evaluate generic automation rules and expose alerts through a clear API. This project demonstrates that backend shape without using real company systems or data.
 
-## What It Demonstrates
+## Features
 
-- FastAPI REST endpoints.
-- SQLAlchemy ORM models and relationships.
-- PostgreSQL as the main runtime database.
+- REST API with `/health`, `/ready`, `/devices`, `/events` and `/alerts`.
+- SQLAlchemy models for `Organization`, `Device`, `Event`, `AutomationRule` and `Alert`.
 - Repository and service layers.
-- Docker Compose for app plus database.
-- Synthetic seed data and basic API tests.
+- Synthetic seed data.
+- PostgreSQL runtime through Docker Compose.
+- Alembic migration scaffold and initial schema migration.
+- PyTest coverage for API behavior, persistence flow and the legacy JSONL demo.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-    Client["API client"] --> API["FastAPI routes"]
+    Client["Client"] --> API["FastAPI routes"]
     API --> Schemas["Pydantic schemas"]
-    API --> Services["Automation service"]
-    Services --> Repositories["Repositories"]
-    Repositories --> Models["SQLAlchemy models"]
-    Models --> Postgres["PostgreSQL"]
+    API --> Service["Automation service"]
+    Service --> Repo["Repositories"]
+    Repo --> ORM["SQLAlchemy models"]
+    ORM --> DB["PostgreSQL"]
 ```
 
-Entities are fictional: `Organization`, `Device`, `Event`, `AutomationRule` and `Alert`.
+Automation flow:
 
-See [docs/architecture.md](docs/architecture.md) and [docs/adr/0002-fastapi-postgresql-sqlalchemy.md](docs/adr/0002-fastapi-postgresql-sqlalchemy.md).
+```mermaid
+flowchart LR
+    Event["Synthetic event"] --> Service["Rule evaluation"]
+    Service --> Match["Matching AutomationRule"]
+    Match --> Alert["Generated Alert"]
+```
 
-## Stack
+See [docs/architecture.md](docs/architecture.md).
 
-`Python` `FastAPI` `Pydantic` `SQLAlchemy` `PostgreSQL` `Docker Compose` `PyTest`
+## Tech Stack
 
-## Run With Docker
+Current: `Python` `FastAPI` `Pydantic` `SQLAlchemy` `PostgreSQL` `Alembic` `Docker Compose` `PyTest` `Ruff`
+
+Planned: background jobs, migrations workflow refinement, broader service tests and CI maturity.
+
+## Quick Start
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
+## Docker
 
 ```powershell
 copy .env.example .env
 docker compose up --build
 ```
 
-Then open:
+Then open `http://localhost:8000/docs` for the FastAPI documentation.
 
-- `GET http://localhost:8000/health`
-- `GET http://localhost:8000/devices`
-- `GET http://localhost:8000/events`
-- `GET http://localhost:8000/alerts`
+Docker runtime validation requires a local Docker CLI. In this workspace the Docker CLI was unavailable, so the Compose configuration was reviewed and the Python test/demo validation was executed separately.
 
-## Run Tests
+## Tests
 
 ```powershell
-python -m pip install -e ".[dev]"
-pytest
+python -m pytest --cov --cov-report=term-missing
+python -m ruff check .
 ```
 
-Tests use SQLite to keep feedback fast. The application runtime is configured for PostgreSQL through `DATABASE_URL`.
+Coverage has a realistic threshold configured in `pyproject.toml`.
 
-## Technical Decisions
+## Examples
 
-- PostgreSQL is used because the flagship project now has relational entities and queryable state.
-- SQLAlchemy keeps persistence explicit and testable without tying service code to a specific database connection.
-- Docker Compose is used because the application depends on both the API process and PostgreSQL.
-- `.env.example` contains only synthetic local values. Real secrets must stay out of Git.
+Create an event that triggers alerts:
+
+```http
+POST /events
+{
+  "event_id": "EVT-DEMO-001",
+  "device_id": 2,
+  "category": "sensor_warning",
+  "status": "degraded",
+  "battery_level": 20,
+  "signal_level": 31
+}
+```
+
+Expected result: the automation service creates warning alerts for low battery and weak signal.
+
+## Project Structure
+
+- `src/operations_automation_platform/api`: FastAPI app and routes.
+- `src/operations_automation_platform/models`: SQLAlchemy entities.
+- `src/operations_automation_platform/repositories`: database access layer.
+- `src/operations_automation_platform/services`: rule evaluation behavior.
+- `migrations`: Alembic setup and initial schema migration.
+- `tests`: API and behavior tests.
+
+## Engineering Decisions
+
+- PostgreSQL is used because the flagship project has relational state and API workflows.
+- SQLite is used only inside tests for fast feedback.
+- Alembic is present only here because schema evolution is meaningful for the flagship backend.
+- `.env.example` contains synthetic local values only.
+
+See [docs/adr/0002-fastapi-postgresql-sqlalchemy.md](docs/adr/0002-fastapi-postgresql-sqlalchemy.md).
 
 ## Roadmap
 
-- Add migrations after the schema starts changing more frequently.
-- Expand service tests after the PyTest study phase.
-- Add background processing for asynchronous automation workflows.
+See [ROADMAP.md](ROADMAP.md).
 
-## Security and Independence
+## Security
 
-See [SECURITY.md](SECURITY.md) and [DISCLAIMER.md](DISCLAIMER.md).
+This is an independent public portfolio project. It uses fictional entities and synthetic data only. No employer code, real logs, private endpoints, credentials or proprietary rules are included.

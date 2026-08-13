@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 - Portfolio professionalization
+
+- Added GitHub Actions CI with Ruff, PyTest and coverage.
+- Added stronger API, persistence and legacy demo tests.
+- Added `/ready` endpoint and richer FastAPI operation metadata.
+- Added Alembic migration scaffold with an initial synthetic schema migration.
+- Polished README badges, examples and professional evaluation notes.
+
 ## v0.2.0 - Backend API and relational persistence
 
 - Added FastAPI application with health, devices, events and alerts endpoints.
