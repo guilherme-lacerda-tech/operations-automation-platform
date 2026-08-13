@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from ..core.database import Base, SessionLocal, create_engine_for_url, engine, get_session
 from ..core.seed import seed_database
-from ..models import entities as _entities
 from .routes import router
 
 
@@ -26,7 +25,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app = FastAPI(
         title="Operations Automation Platform",
         description="Synthetic backend portfolio API for operational automation patterns.",
-        version="0.2.0",
+        version="0.3.0",
         lifespan=lifespan,
     )
 
