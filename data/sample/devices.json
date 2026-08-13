@@ -1,0 +1,17 @@
+[
+  {
+    "device_id": "LAB-001",
+    "organization": "North Lab",
+    "device_type": "sensor"
+  },
+  {
+    "device_id": "LAB-002",
+    "organization": "West Lab",
+    "device_type": "gateway"
+  },
+  {
+    "device_id": "LAB-003",
+    "organization": "South Lab",
+    "device_type": "power-monitor"
+  }
+]
