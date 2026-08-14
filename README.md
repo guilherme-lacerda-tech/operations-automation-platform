@@ -52,25 +52,29 @@ Planned: background jobs, migrations workflow refinement, broader service tests 
 
 ## Quick Start
 
-```powershell
+```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
+On Windows PowerShell, activate the virtualenv with `.venv\Scripts\Activate.ps1`.
+
 ## Docker
 
-```powershell
-copy .env.example .env
+```bash
+cp .env.example .env
 docker compose up --build
 ```
 
 Then open `http://localhost:8000/docs` for the FastAPI documentation.
 
-Docker runtime validation requires a local Docker CLI. In this workspace the Docker CLI was unavailable, so the Compose configuration was reviewed and the Python test/demo validation was executed separately.
+Docker Compose binds the app and database ports to `127.0.0.1` for local-only access. Docker runtime validation requires a local Docker CLI. In this workspace the Docker CLI was unavailable, so the Compose configuration was reviewed and the Python test/demo validation was executed separately.
 
 ## Tests
 
-```powershell
+```bash
 python -m pytest --cov --cov-report=term-missing
 python -m ruff check .
 ```
