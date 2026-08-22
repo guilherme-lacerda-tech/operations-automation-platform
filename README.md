@@ -18,7 +18,7 @@ Operations tooling often needs to receive device events, persist them, evaluate 
 - Repository and service layers.
 - Synthetic seed data.
 - PostgreSQL runtime through Docker Compose.
-- Alembic migration scaffold and initial schema migration.
+- Alembic migrations for the initial schema plus audit/index evolution.
 - Synthetic RBAC roles: `viewer`, `operator` and `admin`.
 - Audit trail and structured JSON logs for state-changing operations.
 - Database-backed uniqueness, check constraints and indexes for consistency.
@@ -51,7 +51,7 @@ See [docs/architecture.md](docs/architecture.md).
 
 Current: `Python` `FastAPI` `Pydantic` `SQLAlchemy` `PostgreSQL` `Alembic` `Docker Compose` `PyTest` `Ruff`
 
-Planned: background jobs, OpenTelemetry only if it adds clear value, and real PostgreSQL validation after Docker daemon/WSL is active locally.
+Planned: background jobs and OpenTelemetry only if they add clear portfolio value.
 
 ## Quick Start
 
@@ -73,7 +73,17 @@ docker compose up --build
 
 Then open `http://localhost:8000/docs` for the FastAPI documentation.
 
-Docker Compose binds the app and database ports to `127.0.0.1` for local-only access. Docker Desktop was installed during the 2026-08-21 portfolio consolidation, but the daemon still needs to be started successfully on this Windows machine before Compose/PostgreSQL can be validated end to end.
+Docker Compose binds the app and database ports to `127.0.0.1` for local-only access.
+
+Local validation on 2026-08-22:
+
+- WSL2 and Docker Desktop engine: OK.
+- Docker: 29.7.2.
+- Docker Compose: v5.4.0.
+- PostgreSQL image: `postgres:16-alpine`.
+- PostgreSQL server: 16.15.
+- `/health`, `/ready` and `/metrics`: OK against the Compose stack.
+- Audit trail and structured JSON audit logs: OK against the Compose stack.
 
 ## Tests
 
@@ -83,7 +93,20 @@ python -m ruff check .
 python -m alembic -c alembic.ini upgrade head
 ```
 
-Coverage has a realistic threshold configured in `pyproject.toml`.
+PostgreSQL integration tests are opt-in so the fast default test loop can still run without Docker:
+
+```powershell
+$env:POSTGRES_TEST_DATABASE_URL = "postgresql+psycopg://operations:operations@127.0.0.1:5432/postgres"
+python -m pytest tests\test_postgres_integration.py -q
+```
+
+The PostgreSQL integration suite fails immediately if the configured database URL is not PostgreSQL. It validates connection, Alembic fresh install, upgrade from the previous schema, tables, foreign keys, unique constraints, check constraints, indexes, transactions, duplicate-safe concurrency, RBAC, 401/403 behavior, audit trail, health/readiness/metrics and structured logs.
+
+Latest local quality gate on 2026-08-22:
+
+- `python -m ruff check .`: OK.
+- `python -m pytest --cov --cov-report=term-missing`: 15 passed.
+- Coverage: 96.73%.
 
 ## RBAC
 
@@ -128,17 +151,18 @@ curl -H "X-Role: operator" \
 - `src/operations_automation_platform/models`: SQLAlchemy entities.
 - `src/operations_automation_platform/repositories`: database access layer.
 - `src/operations_automation_platform/services`: rule evaluation behavior.
-- `migrations`: Alembic setup and initial schema migration.
+- `migrations`: Alembic setup and schema migrations.
 - `tests`: API and behavior tests.
 
 ## Engineering Decisions
 
 - PostgreSQL is used because the flagship project has relational state and API workflows.
-- SQLite is used only inside tests for fast feedback.
+- SQLite is used only inside fast feedback tests; PostgreSQL integration tests validate the real relational runtime.
 - Alembic is present only here because schema evolution is meaningful for the flagship backend.
 - Uniqueness is enforced by the database for logical identifiers such as `devices.external_id` and `events.event_id`; the API catches conflicts and returns `409`.
 - Check constraints are used only for bounded operational values such as battery/signal range, alert status and severity. They are intentionally narrow to avoid encoding arbitrary business assumptions.
 - The duplicate creation test relies on database constraints and transactions, not a Python global lock.
+- The Alembic revision identifiers are kept within PostgreSQL's default `alembic_version.version_num` limit and are covered by the PostgreSQL migration tests.
 - `.env.example` contains synthetic local values only.
 
 See [docs/adr/0002-fastapi-postgresql-sqlalchemy.md](docs/adr/0002-fastapi-postgresql-sqlalchemy.md).

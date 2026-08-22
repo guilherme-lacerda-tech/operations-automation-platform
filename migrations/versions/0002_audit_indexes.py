@@ -1,6 +1,6 @@
 """add synthetic audit trail
 
-Revision ID: 0002_audit_and_operational_indexes
+Revision ID: 0002_audit_indexes
 Revises: 0001_initial_schema
 Create Date: 2026-08-21
 """
@@ -9,7 +9,7 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision = "0002_audit_and_operational_indexes"
+revision = "0002_audit_indexes"
 down_revision = "0001_initial_schema"
 branch_labels = None
 depends_on = None
