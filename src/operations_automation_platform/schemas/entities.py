@@ -65,3 +65,26 @@ class AlertRead(BaseModel):
     summary: str
     status: str
     created_at: datetime
+
+
+class AuditRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    actor_role: str
+    action: str
+    entity_type: str
+    entity_id: str
+    outcome: str
+    message: str
+    created_at: datetime
+
+
+class MetricsRead(BaseModel):
+    organizations: int
+    devices: int
+    events: int
+    automation_rules: int
+    alerts: int
+    open_alerts: int
+    audit_logs: int

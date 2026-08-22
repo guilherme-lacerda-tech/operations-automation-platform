@@ -7,11 +7,13 @@ from fastapi import FastAPI
 from sqlalchemy.orm import Session, sessionmaker
 
 from ..core.database import Base, SessionLocal, create_engine_for_url, engine, get_session
+from ..core.logging import configure_logging
 from ..core.seed import seed_database
 from .routes import router
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
+    configure_logging()
     lifespan = None
     if database_url is None:
         @asynccontextmanager
@@ -25,7 +27,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app = FastAPI(
         title="Operations Automation Platform",
         description="Synthetic backend portfolio API for operational automation patterns.",
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
     )
 

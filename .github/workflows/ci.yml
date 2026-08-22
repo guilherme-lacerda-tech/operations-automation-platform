@@ -34,3 +34,15 @@ jobs:
 
       - name: Tests with coverage
         run: python -m pytest --cov --cov-report=term-missing --cov-report=xml
+
+      - name: Alembic migration check
+        env:
+          DATABASE_URL: sqlite+pysqlite:///migration-ci.sqlite3
+        run: python -m alembic -c alembic.ini upgrade head
+
+      - name: Basic secret scan
+        shell: bash
+        run: |
+          ! grep -RInE "(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH) PRIVATE KEY)" \
+            --exclude-dir=.git \
+            .
